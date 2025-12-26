@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sette e Mezzo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0f9b0f 0%, #006400 100%);
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            color: #fff;
+            touch-action: manipulation;
+        }
+
+        .game-container {
+            height: 100vh;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            padding: 12px;
+            gap: 8px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 4px 0;
+        }
+
+        h1 {
+            font-size: 1.3rem;
+            font-weight: 800;
+            margin: 0;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+
+        .deck-display {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 6px;
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+
+        .deck-stack {
+            position: relative;
+            width: 40px;
+            height: 56px;
+        }
+
+        .deck-card {
+            position: absolute;
+            width: 40px;
+            height: 56px;
+            background: linear-gradient(145deg, #5a3d2b, #3d2817);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+        }
+
+        .deck-card::after {
+            content: '🂠';
+        }
+
+        .deck-card:nth-child(1) {
+            top: 0;
+            left: 0;
+            transform: rotate(-3deg);
+        }
+
+        .deck-card:nth-child(2) {
+            top: 2px;
+            left: 2px;
+            transform: rotate(2deg);
+        }
+
+        .deck-card:nth-child(3) {
+            top: 4px;
+            left: 4px;
+        }
+
+        .deck-counter {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #ffd93d;
+        }
+
+        .credits-display {
+            text-align: center;
+            padding: 8px;
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+
+        .credits-amount {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #ffd93d;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .credits-label {
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.8);
+            margin-top: 2px;
+        }
+
+        .bet-display {
+            text-align: center;
+            padding: 6px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 8px;
+            margin-top: 6px;
+        }
+
+        .bet-amount {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .betting-panel {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 12px;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+
+        .betting-title {
+            text-align: center;
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .bet-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .btn-bet {
+            padding: 10px;
+            font-size: 0.9rem;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: #2c3e50;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+            touch-action: manipulation;
+        }
+
+        .btn-bet:active {
+            transform: scale(0.95);
+        }
+
+        .btn-bet:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .btn-confirm-bet {
+            width: 100%;
+            padding: 14px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            transition: all 0.2s;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+            touch-action: manipulation;
+        }
+
+        .btn-confirm-bet:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+
+        .btn-confirm-bet:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .game-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            overflow: hidden;
+        }
+
+        .player-area {
+            flex: 1;
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+
+        .player-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+            font-size: 0.95rem;
+            font-weight: 700;
+        }
+
+        .score {
+            color: #ffd93d;
+            font-size: 0.95rem;
+        }
+
+        .cards-container {
+            flex: 1;
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            overflow-y: hidden;
+            align-items: center;
+            padding: 4px 0;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .cards-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        .card {
+            min-width: 60px;
+            width: 60px;
+            height: 85px;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+            position: relative;
+            animation: dealCard 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            overflow: hidden;
+        }
+
+        @keyframes dealCard {
+            from {
+                transform: translateY(-50px) scale(0.8);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+
+        .message {
+            text-align: center;
+            font-size: 0.95rem;
+            font-weight: 600;
+            padding: 10px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            min-height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+
+        .win { color: #2ecc71; }
+        .lose { color: #e74c3c; }
+
+        .controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        .controls.single {
+            grid-template-columns: 1fr;
+        }
+
+        button {
+            padding: 16px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.2s;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+            touch-action: manipulation;
+        }
+
+        button:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+
+        .btn-carta {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+
+        .btn-stai {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+        }
+
+        .btn-nuova {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: white;
+        }
+
+        button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .matta-choice {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .matta-choice.active {
+            display: flex;
+        }
+
+        .matta-panel {
+            background: linear-gradient(145deg, #059669, #047857);
+            padding: 24px;
+            border-radius: 24px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+            width: 100%;
+            max-width: 400px;
+            border: 3px solid rgba(255,255,255,0.3);
+        }
+
+        .matta-panel h2 {
+            margin-bottom: 12px;
+            font-size: 1.3rem;
+            color: #ffd93d;
+            text-align: center;
+        }
+
+        .matta-panel p {
+            margin-bottom: 20px;
+            font-size: 1rem;
+            text-align: center;
+        }
+
+        .matta-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .btn-matta {
+            padding: 20px;
+            font-size: 1.3rem;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            background: linear-gradient(145deg, #ffd93d, #ffc107);
+            color: #2c3e50;
+            font-weight: 800;
+            transition: all 0.2s;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+            touch-action: manipulation;
+        }
+
+        .btn-matta:active {
+            transform: scale(0.9);
+        }
+
+        .matta-label {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            background: #ffd93d;
+            color: #2c3e50;
+            padding: 2px 6px;
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: 0.75rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            z-index: 10;
+        }
+
+        @media (max-height: 600px) {
+            h1 { font-size: 1.2rem; }
+            .player-title { font-size: 0.9rem; }
+            .card { width: 55px; height: 78px; }
+            button { padding: 14px; font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1>🃏 Sette e Mezzo</h1>
+        </div>
+        
+        <div class="deck-display">
+            <div class="deck-stack">
+                <div class="deck-card"></div>
+                <div class="deck-card"></div>
+                <div class="deck-card"></div>
+            </div>
+            <div class="deck-counter" id="deckCounter">40 carte</div>
+        </div>
+
+        <div class="credits-display">
+            <div class="credits-amount" id="creditsAmount">1000 €</div>
+            <div class="credits-label">Crediti disponibili</div>
+            <div class="bet-display" id="betDisplay" style="display: none;">
+                <div class="bet-amount">Puntata: <span id="currentBetAmount">0</span> €</div>
+            </div>
+        </div>
+
+        <div class="betting-panel" id="bettingPanel">
+            <div class="betting-title">Quanto vuoi puntare?</div>
+            <div class="bet-buttons">
+                <button class="btn-bet" onclick="setBet(10)">10 €</button>
+                <button class="btn-bet" onclick="setBet(50)">50 €</button>
+                <button class="btn-bet" onclick="setBet(100)">100 €</button>
+                <button class="btn-bet" onclick="setBet(200)">200 €</button>
+                <button class="btn-bet" onclick="setBet(500)">500 €</button>
+                <button class="btn-bet" onclick="setBet(credits)" id="allInBtn">ALL-IN</button>
+            </div>
+            <button class="btn-confirm-bet" id="confirmBetBtn" onclick="confirmBet()" disabled>Conferma e Gioca</button>
+        </div>
+        
+        <div class="game-area" id="gameArea" style="display: none;">
+            <div class="player-area">
+                <div class="player-title">
+                    <span>💻 Banco</span>
+                    <span class="score" id="dealerScore">?</span>
+                </div>
+                <div class="cards-container" id="dealerCards"></div>
+            </div>
+
+            <div class="message" id="message">Premi "Carta"!</div>
+
+            <div class="player-area">
+                <div class="player-title">
+                    <span>👤 Tu</span>
+                    <span class="score" id="playerScore">0</span>
+                </div>
+                <div class="cards-container" id="playerCards"></div>
+            </div>
+        </div>
+
+        <div class="controls" id="controls" style="display: none;">
+            <button class="btn-carta" id="hitBtn" onclick="playerHit()">Carta</button>
+            <button class="btn-stai" id="standBtn" onclick="playerStand()" disabled>Stai</button>
+        </div>
+    </div>
+
+    <div class="matta-choice" id="mattaChoice">
+        <div class="matta-panel">
+            <h2>🃏 Re di Denari!</h2>
+            <p>Scegli il valore:</p>
+            <div class="matta-buttons">
+                <button class="btn-matta" onclick="chooseMattaValue(1)">1</button>
+                <button class="btn-matta" onclick="chooseMattaValue(2)">2</button>
+                <button class="btn-matta" onclick="chooseMattaValue(3)">3</button>
+                <button class="btn-matta" onclick="chooseMattaValue(4)">4</button>
+                <button class="btn-matta" onclick="chooseMattaValue(5)">5</button>
+                <button class="btn-matta" onclick="chooseMattaValue(6)">6</button>
+                <button class="btn-matta" onclick="chooseMattaValue(7)">7</button>
+                <button class="btn-matta" onclick="chooseMattaValue(0.5)">½</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const cardImages = {
+            'asso_bastoni': './carte/asso_bastoni.jpg',
+            'asso_coppe': './carte/asso_coppe.jpg',
+            'asso_denari': './carte/asso_denari.jpg',
+            'asso_spade': './carte/asso_spade.jpg',
+            '2_bastoni': './carte/2_bastoni.jpg',
+            '2_coppe': './carte/2_coppe.jpg',
+            '2_denari': './carte/2_denari.jpg',
+            '2_spade': './carte/2_spade.jpg',
+            '3_bastoni': './carte/3_bastoni.jpg',
+            '3_coppe': './carte/3_coppe.jpg',
+            '3_denari': './carte/3_denari.jpg',
+            '3_spade': './carte/3_spade.jpg',
+            '4_bastoni': './carte/4_bastoni.jpg',
+            '4_coppe': './carte/4_coppe.jpg',
+            '4_denari': './carte/4_denari.jpg',
+            '4_spade': './carte/4_spade.jpg',
+            '5_bastoni': './carte/5_bastoni.jpg',
+            '5_coppe': './carte/5_coppe.jpg',
+            '5_denari': './carte/5_denari.jpg',
+            '5_spade': './carte/5_spade.jpg',
+            '6_bastoni': './carte/6_bastoni.jpg',
+            '6_coppe': './carte/6_coppe.jpg',
+            '6_denari': './carte/6_denari.jpg',
+            '6_spade': './carte/6_spade.jpg',
+            '7_bastoni': './carte/7_bastoni.jpg',
+            '7_coppe': './carte/7_coppe.jpg',
+            '7_denari': './carte/7_denari.jpg',
+            '7_spade': './carte/7_spade.jpg',
+            'fante_bastoni': './carte/fante_bastoni.jpg',
+            'fante_coppe': './carte/fante_coppe.jpg',
+            'fante_denari': './carte/fante_denari.jpg',
+            'fante_spade': './carte/fante_spade.jpg',
+            'cavallo_bastoni': './carte/cavallo_bastoni.jpg',
+            'cavallo_coppe': './carte/cavallo_coppe.jpg',
+            'cavallo_denari': './carte/cavallo_denari.jpg',
+            'cavallo_spade': './carte/cavallo_spade.jpg',
+            're_bastoni': './carte/re_bastoni.jpg',
+            're_coppe': './carte/re_coppe.jpg',
+            're_denari': './carte/re_denari.jpg',
+            're_spade': './carte/re_spade.jpg',
+            'retro': './carte/retro.jpg'
+        };
+
+        const suits = ['coppe', 'denari', 'spade', 'bastoni'];
+        const values = ['1', '2', '3', '4', '5', '6', '7', 'Fante', 'Cavallo', 'Re'];
+        
+        let deck = [];
+        let playerHand = [];
+        let dealerHand = [];
+        let gameOver = false;
+        let reshuffleDeck = false;
+        let dealerTurn = false;
+        let waitingForMattaChoice = false;
+        let credits = 1000;
+        let currentBet = 0;
+        let gameStarted = false;
+
+        function createDeck() {
+            deck = [];
+            for (let suit of suits) {
+                for (let value of values) {
+                    let cardValue;
+                    let imageName;
+                    
+                    if (value === '1') {
+                        imageName = `asso_${suit}`;
+                    } else if (value === 'Fante') {
+                        imageName = `fante_${suit}`;
+                    } else if (value === 'Cavallo') {
+                        imageName = `cavallo_${suit}`;
+                    } else if (value === 'Re') {
+                        imageName = `re_${suit}`;
+                    } else {
+                        imageName = `${value}_${suit}`;
+                    }
+                    
+                    if (value === 'Re' && suit === 'denari') {
+                        cardValue = 0;
+                    } else if (value === 'Fante' || value === 'Cavallo' || value === 'Re') {
+                        cardValue = 0.5;
+                    } else {
+                        cardValue = parseInt(value);
+                    }
+                    
+                    deck.push({ 
+                        suit, 
+                        value, 
+                        cardValue, 
+                        imageName,
+                        isMatta: (value === 'Re' && suit === 'denari') 
+                    });
+                }
+            }
+            shuffleDeck();
+        }
+
+        function shuffleDeck() {
+            for (let i = deck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [deck[i], deck[j]] = [deck[j], deck[i]];
+            }
+        }
+
+        function dealCard() {
+            if (deck.length === 0) {
+                reshuffleDeck = true;
+            }
+            const card = deck.pop();
+            updateDeckCounter();
+            return card;
+        }
+
+        function updateCreditsDisplay() {
+            document.getElementById('creditsAmount').textContent = `${credits} €`;
+            document.getElementById('allInBtn').textContent = `ALL-IN (${credits}€)`;
+        }
+
+        function setBet(amount) {
+            if (amount > credits) {
+                amount = credits;
+            }
+            if (amount < 10 && credits >= 10) {
+                amount = 10;
+            }
+            currentBet = amount;
+            document.getElementById('currentBetAmount').textContent = currentBet;
+            document.getElementById('betDisplay').style.display = 'block';
+            document.getElementById('confirmBetBtn').disabled = false;
+        }
+
+        function confirmBet() {
+            if (currentBet === 0 || currentBet > credits) return;
+            
+            credits -= currentBet;
+            updateCreditsDisplay();
+            
+            document.getElementById('bettingPanel').style.display = 'none';
+            document.getElementById('gameArea').style.display = 'flex';
+            
+            // Ricrea i pulsanti corretti
+            const controls = document.getElementById('controls');
+            controls.className = 'controls';
+            controls.style.display = 'grid';
+            controls.innerHTML = `
+                <button class="btn-carta" id="hitBtn" onclick="playerHit()">Carta</button>
+                <button class="btn-stai" id="standBtn" onclick="playerStand()" disabled>Stai</button>
+            `;
+            
+            // Pulisci le carte precedenti
+            document.getElementById('playerCards').innerHTML = '';
+            document.getElementById('dealerCards').innerHTML = '';
+            
+            gameStarted = true;
+            startHand();
+        }
+
+        function startHand() {
+            playerHand = [];
+            dealerHand = [];
+            gameOver = false;
+            dealerTurn = false;
+            waitingForMattaChoice = false;
+
+            const card = dealCard();
+            dealerHand.push(card);
+            
+            if (card.isMatta) {
+                reshuffleDeck = true;
+                card.chosenValue = 0.5;
+            }
+
+            document.getElementById('hitBtn').disabled = false;
+            document.getElementById('standBtn').disabled = true;
+            document.getElementById('message').textContent = 'Premi "Carta"!';
+            document.getElementById('message').className = 'message';
+
+            updateDisplay();
+        }
+
+        function updateDeckCounter() {
+            const counter = document.getElementById('deckCounter');
+            const remaining = deck.length;
+            counter.textContent = remaining === 1 ? '1 carta' : `${remaining} carte`;
+        }
+
+        function calculateScore(hand) {
+            return hand.reduce((sum, card) => {
+                if (card.isMatta && card.chosenValue === undefined) {
+                    return sum + 0;
+                }
+                if (card.isMatta && card.chosenValue !== undefined) {
+                    return sum + card.chosenValue;
+                }
+                return sum + card.cardValue;
+            }, 0);
+        }
+
+        function displayCard(card, container, hidden = false) {
+            const cardEl = document.createElement('div');
+            cardEl.className = 'card';
+            
+            if (hidden) {
+                const retroUrl = cardImages['retro'];
+                console.log('Caricamento retro:', retroUrl);
+                cardEl.innerHTML = `<img src="${retroUrl}" alt="carta coperta" onerror="console.error('Errore caricamento retro')">`;
+            } else {
+                const imageUrl = cardImages[card.imageName];
+                console.log('Caricamento carta:', card.imageName, imageUrl);
+                cardEl.innerHTML = `<img src="${imageUrl}" alt="${card.value} di ${card.suit}" onerror="console.error('Errore caricamento: ${card.imageName}')">`;
+                
+                if (card.isMatta && card.chosenValue !== undefined) {
+                    cardEl.style.boxShadow = '0 0 20px #ffd93d';
+                    const valueLabel = document.createElement('div');
+                    valueLabel.className = 'matta-label';
+                    valueLabel.textContent = card.chosenValue === 0.5 ? '½' : card.chosenValue;
+                    cardEl.appendChild(valueLabel);
+                } else if (card.isMatta) {
+                    cardEl.style.boxShadow = '0 0 20px #ffd93d';
+                    const valueLabel = document.createElement('div');
+                    valueLabel.className = 'matta-label';
+                    valueLabel.textContent = '?';
+                    valueLabel.style.background = '#ff6b6b';
+                    cardEl.appendChild(valueLabel);
+                }
+            }
+            
+            container.appendChild(cardEl);
+        }
+
+        function updateDisplay() {
+            const playerCardsEl = document.getElementById('playerCards');
+            const dealerCardsEl = document.getElementById('dealerCards');
+            
+            playerCardsEl.innerHTML = '';
+            dealerCardsEl.innerHTML = '';
+
+            playerHand.forEach(card => displayCard(card, playerCardsEl));
+            
+            dealerHand.forEach((card, index) => {
+                if (dealerTurn) {
+                    displayCard(card, dealerCardsEl);
+                } else {
+                    displayCard(card, dealerCardsEl, true);
+                }
+            });
+
+            document.getElementById('playerScore').textContent = calculateScore(playerHand).toFixed(1);
+            
+            if (dealerTurn) {
+                document.getElementById('dealerScore').textContent = calculateScore(dealerHand).toFixed(1);
+            } else {
+                document.getElementById('dealerScore').textContent = '?';
+            }
+        }
+
+        function playerHit() {
+            if (gameOver || waitingForMattaChoice) return;
+
+            const card = dealCard();
+            playerHand.push(card);
+            
+            if (card.isMatta) {
+                reshuffleDeck = true;
+            }
+            
+            const playerScore = calculateScore(playerHand);
+            updateDisplay();
+
+            document.getElementById('standBtn').disabled = false;
+
+            if (playerScore > 7.5) {
+                credits += 0; // Non vince nulla
+                updateCreditsDisplay();
+                endGame(`Hai sballato! Hai perso ${currentBet}€! 💥`);
+                return;
+            }
+
+            document.getElementById('message').textContent = 'Carta o Stai?';
+        }
+
+        function showMattaChoice() {
+            document.getElementById('mattaChoice').classList.add('active');
+        }
+
+        function hideMattaChoice() {
+            document.getElementById('mattaChoice').classList.remove('active');
+        }
+
+        function chooseMattaValue(value) {
+            const matta = playerHand.find(card => card.isMatta && card.chosenValue === undefined);
+            if (matta) {
+                matta.chosenValue = value;
+            }
+            
+            hideMattaChoice();
+            waitingForMattaChoice = false;
+            
+            const playerScore = calculateScore(playerHand);
+            updateDisplay();
+
+            const remainingMatte = playerHand.filter(card => card.isMatta && card.chosenValue === undefined);
+            
+            if (remainingMatte.length > 0) {
+                waitingForMattaChoice = true;
+                showMattaChoice();
+                return;
+            }
+
+            if (playerScore > 7.5) {
+                credits += 0;
+                updateCreditsDisplay();
+                endGame(`Hai sballato! Hai perso ${currentBet}€! 💥`);
+                return;
+            }
+
+            dealerTurn = true;
+            updateDisplay();
+            
+            setTimeout(() => {
+                playDealerTurn();
+            }, 800);
+        }
+
+        function playerStand() {
+            if (gameOver) return;
+
+            const unassignedMatte = playerHand.filter(card => card.isMatta && card.chosenValue === undefined);
+            
+            if (unassignedMatte.length > 0) {
+                waitingForMattaChoice = true;
+                document.getElementById('hitBtn').disabled = true;
+                document.getElementById('standBtn').disabled = true;
+                showMattaChoice();
+                return;
+            }
+
+            dealerTurn = true;
+            updateDisplay();
+
+            setTimeout(() => {
+                playDealerTurn();
+            }, 800);
+        }
+
+        function playDealerTurn() {
+            const playerScore = calculateScore(playerHand);
+            const dealerScore = calculateScore(dealerHand);
+            
+            if (dealerScore >= playerScore) {
+                setTimeout(() => {
+                    determineWinner();
+                }, 800);
+                return;
+            }
+            
+            if (dealerScore < playerScore && dealerScore < 7.5) {
+                const card = dealCard();
+                dealerHand.push(card);
+                
+                if (card.isMatta) {
+                    reshuffleDeck = true;
+                    const bestValue = chooseBestMattaValueForDealer();
+                    card.chosenValue = bestValue;
+                }
+                
+                updateDisplay();
+                
+                const newScore = calculateScore(dealerHand);
+                
+                if (newScore >= playerScore) {
+                    setTimeout(() => {
+                        determineWinner();
+                    }, 800);
+                } else if (newScore > 7.5) {
+                    setTimeout(() => {
+                        determineWinner();
+                    }, 800);
+                } else {
+                    setTimeout(() => {
+                        playDealerTurn();
+                    }, 800);
+                }
+            } else {
+                setTimeout(() => {
+                    determineWinner();
+                }, 800);
+            }
+        }
+
+        function chooseBestMattaValueForDealer() {
+            const playerScore = calculateScore(playerHand);
+            const currentDealerScore = calculateScore(dealerHand.filter(c => !c.isMatta || c.chosenValue !== undefined));
+            
+            const possibleValues = [0.5, 1, 2, 3, 4, 5, 6, 7];
+            let bestValue = 0.5;
+            let bestScore = -1;
+            
+            for (let val of possibleValues) {
+                const testScore = currentDealerScore + val;
+                if (testScore <= 7.5) {
+                    if (testScore >= playerScore && testScore > bestScore) {
+                        bestValue = val;
+                        bestScore = testScore;
+                    }
+                    if (testScore < playerScore && testScore > bestScore) {
+                        bestValue = val;
+                        bestScore = testScore;
+                    }
+                }
+            }
+            
+            return bestValue;
+        }
+
+        function determineWinner() {
+            const playerScore = calculateScore(playerHand);
+            const dealerScore = calculateScore(dealerHand);
+
+            let winAmount = 0;
+            let message = '';
+
+            if (dealerScore > 7.5) {
+                winAmount = currentBet * 2;
+                message = `Il banco ha sballato! Hai vinto ${currentBet}€! 🎉`;
+            } else if (playerScore === 7.5) {
+                // Bonus Sette e Mezzo esatto!
+                winAmount = currentBet * 3;
+                message = `SETTE E MEZZO! Hai vinto ${currentBet * 2}€! 🎉🎉🎉`;
+            } else if (playerScore > dealerScore) {
+                winAmount = currentBet * 2;
+                message = `Hai vinto ${currentBet}€! 🎉`;
+            } else if (dealerScore > playerScore) {
+                winAmount = 0;
+                message = `Il banco vince! Hai perso ${currentBet}€ 😞`;
+            } else {
+                winAmount = 0;
+                message = `Pareggio - Il banco vince! Hai perso ${currentBet}€ 😞`;
+            }
+
+            credits += winAmount;
+            updateCreditsDisplay();
+            endGame(message);
+        }
+
+        function endGame(msg) {
+            gameOver = true;
+            updateDisplay();
+            
+            const messageEl = document.getElementById('message');
+            messageEl.textContent = msg;
+            
+            if (msg.includes('vinto')) {
+                messageEl.className = 'message win';
+            } else {
+                messageEl.className = 'message lose';
+            }
+
+            document.getElementById('hitBtn').style.display = 'none';
+            document.getElementById('standBtn').style.display = 'none';
+            
+            const controls = document.getElementById('controls');
+            controls.className = 'controls single';
+            
+            if (credits < 10) {
+                controls.innerHTML = '<button class="btn-nuova" onclick="resetCredits()">Ricarica Crediti (1000€)</button>';
+            } else {
+                controls.innerHTML = '<button class="btn-nuova" onclick="newGame()">Nuova Mano</button>';
+            }
+        }
+
+        function resetCredits() {
+            credits = 1000;
+            updateCreditsDisplay();
+            newGame();
+        }
+
+        function newGame() {
+            if (reshuffleDeck || deck.length === 0) {
+                createDeck();
+                reshuffleDeck = false;
+                updateDeckCounter();
+            }
+            
+            currentBet = 0;
+            gameStarted = false;
+            
+            document.getElementById('gameArea').style.display = 'none';
+            document.getElementById('controls').style.display = 'none';
+            document.getElementById('bettingPanel').style.display = 'block';
+            document.getElementById('betDisplay').style.display = 'none';
+            document.getElementById('confirmBetBtn').disabled = true;
+            
+            updateCreditsDisplay();
+        }
+
+        createDeck();
+        updateDeckCounter();
+        updateCreditsDisplay();
+    </script>
+</body>
+</html>
